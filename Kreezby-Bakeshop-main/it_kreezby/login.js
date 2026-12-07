@@ -9,7 +9,8 @@
     var helpToggle = document.getElementById('forgot-toggle');
     var helpNote = document.getElementById('forgot-note');
     var DEMO_PASSWORD = 'kreezby123';
-    var ACCEPTED_USERNAMES = ['it', 'itkreezby'];
+    var ACCEPTED_USERNAMES = ['it', 'itkreezby', 'marcelaadmin', 'brentadmin'];
+    var USER_LABELS = { it: 'IT Kreezby', itkreezby: 'IT Kreezby', marcelaadmin: 'Marcela (Head Admin)', brentadmin: 'Brent (Admin)' };
 
     function showError(message) {
         errorMessage.textContent = message;
@@ -53,7 +54,7 @@
         try {
             localStorage.setItem('kreezby_session', JSON.stringify({
                 identity: username,
-                userName: 'IT Kreezby',
+                userName: USER_LABELS[username] || 'IT Kreezby',
                 accountType: 'IT Support',
                 remember: true,
                 localOnly: true

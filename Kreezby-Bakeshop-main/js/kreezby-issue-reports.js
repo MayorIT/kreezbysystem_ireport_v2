@@ -10,7 +10,8 @@
     var MAX_IMAGE_SOURCE_BYTES = 12 * 1024 * 1024;
     var MAX_IMAGE_BLOB_BYTES = 650 * 1024;
     var MAX_IMAGE_DATA_URL_LENGTH = 900000;
-    var CYBER_EXERCISE_SEED_KEY = 'kreezby-cyber-exercise-reports-v1';
+    var CYBER_EXERCISE_SEED_KEY = 'kreezby-cyber-exercise-reports-v3';
+    var OLD_EXERCISE_IDS = ['EXERCISE-MALWARE-001', 'EXERCISE-SQLI-001', 'EXERCISE-ACCESS-001', 'EXERCISE-LEAK-001', 'EXERCISE-DDOS-001'];
     var SECURITY_INCIDENT_TYPES = [
         'Malware Infection',
         'SQL Injection Attack',
@@ -20,79 +21,27 @@
     ];
     var CYBER_EXERCISE_REPORTS = [
         {
-            id: 'EXERCISE-MALWARE-001',
-            incidentTitle: 'TRAINING EXERCISE: Endpoint malware alert',
-            issueType: 'Malware Infection',
-            priority: 'High',
-            affectedSystem: 'Receiving workstation',
-            detectionMethod: 'Exercise endpoint alert',
-            description: 'TRAINING EXERCISE: A fictional endpoint alert reports a suspicious program on a receiving workstation. No malware was created, installed, or executed.',
-            impact: 'No real device, service, or business record was affected.',
-            responseActions: 'Exercise only: review the approved escalation and evidence-preservation checklist. No device isolation or file handling is performed.',
-            rootCause: 'Not applicable; no actual infection occurred.',
-            recoveryActions: 'No recovery is needed for this fictional exercise.',
-            evidenceReference: 'Synthetic alert summary only. No sample, payload, or real user data is included.',
-            lessonsLearned: 'Review how staff escalate endpoint alerts and preserve evidence safely.'
-        },
-        {
-            id: 'EXERCISE-SQLI-001',
-            incidentTitle: 'TRAINING EXERCISE: Web application firewall alert',
-            issueType: 'SQL Injection Attack',
-            priority: 'High',
-            affectedSystem: 'Order-status web application',
-            detectionMethod: 'Exercise web application firewall alert',
-            description: 'TRAINING EXERCISE: A fictional firewall alert describes repeated requests matching an injection pattern. No payload is shown, no database was queried, and no live service was tested.',
-            impact: 'No application or customer data was affected.',
-            responseActions: 'Exercise only: notify the application owner and review approved defensive logs and validation controls.',
-            rootCause: 'Not applicable; this is a fictional alert.',
-            recoveryActions: 'No recovery is needed for this exercise.',
-            evidenceReference: 'Synthetic alert summary only; no request payload or database data is included.',
-            lessonsLearned: 'Review escalation and defensive monitoring procedures.'
-        },
-        {
-            id: 'EXERCISE-ACCESS-001',
-            incidentTitle: 'TRAINING EXERCISE: Unrecognized sign-in alert',
+            id: 'KZ-IR-2026-001',
+            incidentTitle: 'Unauthorized access via password spraying',
             issueType: 'Unauthorized Access',
             priority: 'High',
-            affectedSystem: 'Staff account sign-in service',
-            detectionMethod: 'Exercise identity-monitoring alert',
-            description: 'TRAINING EXERCISE: A fictional identity alert reports an unexpected sign-in to a disabled test account. No real account was accessed and no credentials are included.',
-            impact: 'No employee or customer account was accessed.',
-            responseActions: 'Exercise only: rehearse the approved account-owner notification and access-review process.',
-            rootCause: 'Not applicable; no unauthorized access occurred.',
-            recoveryActions: 'No account changes are required for this exercise.',
-            evidenceReference: 'Synthetic alert summary only; no real account identifiers or credentials are included.',
-            lessonsLearned: 'Review how identity alerts are verified and escalated.'
-        },
-        {
-            id: 'EXERCISE-LEAK-001',
-            incidentTitle: 'TRAINING EXERCISE: External-sharing alert',
-            issueType: 'Data Leakage',
-            priority: 'Medium',
-            affectedSystem: 'Document-sharing service',
-            detectionMethod: 'Exercise data-protection alert',
-            description: 'TRAINING EXERCISE: A fictional data-protection alert describes an external-sharing event involving a synthetic test document. No real information was exposed.',
-            impact: 'No customer, staff, or business data was disclosed.',
-            responseActions: 'Exercise only: rehearse the approved notification and sharing-review process using fictional records.',
-            rootCause: 'Not applicable; no disclosure occurred.',
-            recoveryActions: 'No recovery is needed for this exercise.',
-            evidenceReference: 'Synthetic alert summary only; no real or sensitive data is included.',
-            lessonsLearned: 'Review data-owner escalation and external-sharing procedures.'
-        },
-        {
-            id: 'EXERCISE-DDOS-001',
-            incidentTitle: 'TRAINING EXERCISE: Service-availability alert',
-            issueType: 'DDoS Attack',
-            priority: 'High',
-            affectedSystem: 'Online ordering service',
-            detectionMethod: 'Exercise availability-monitoring alert',
-            description: 'TRAINING EXERCISE: A fictional monitoring alert describes an unusual request-volume pattern. No network traffic was generated and no production service was targeted.',
-            impact: 'No outage or customer impact occurred.',
-            responseActions: 'Exercise only: review the approved escalation and service-continuity checklist.',
-            rootCause: 'Not applicable; no attack or service disruption occurred.',
-            recoveryActions: 'No recovery is needed for this exercise.',
-            evidenceReference: 'Synthetic monitoring summary only; no traffic or live target was involved.',
-            lessonsLearned: 'Review service-availability escalation and communication procedures.'
+            status: 'In Progress',
+            role: 'IT Support',
+            submittedBy: 'April Angeline M. Cantos (IT Lead)',
+            reference: 'Login API (/api/login)',
+            isTrainingExercise: false,
+            affectedSystem: 'Kreezby login API and staff portal',
+            affectedUsers: '1',
+            detectionMethod: 'Spike of failed-login entries in security_log',
+            detectedAt: '2026-12-07T22:16:00',
+            submittedAt: '2026-12-07T22:55:00',
+            description: 'A username-enumeration and password-spray attack signed in to a staff account that was still on the starter password. The attacker rotated the X-Forwarded-For header on each request to bypass the 5-attempt lockout, confirmed valid usernames from the different login error messages, then read customer orders through the staff session. Captured during an authorized assessment on the project test copy.',
+            impact: 'A staff account could view sales, stock and customer orders during the session. No records were changed or deleted. Logins slowed about 1 second during the spray.',
+            responseActions: 'Deactivated the compromised staff account; signed out all staff and admin sessions; blocked the attacker IP; exported security_log as evidence; removed the starter password from the remaining accounts that still used it.',
+            rootCause: 'The lockout counts failures per client IP read from the attacker-controlled X-Forwarded-For header; accounts accept the shared starter password; login error messages reveal which usernames are valid; and successful logins are not written to the security log.',
+            recoveryActions: 'Re-enable the account with a new 12-character password once the fixes are applied; schedule a re-test with the same attack.',
+            evidenceReference: 'incident-evidence/security_log.json; terminal output of scripts/incident-sim-local.js; the /security-log and /portal page screenshots.',
+            lessonsLearned: 'Read the client IP only from the trusted platform header; lock per account, not per IP; return one generic login error; log successful logins; and require MFA for admin accounts.'
         }
     ];
     var LEGACY_TRAINING_REPORT_IDS = [
@@ -148,7 +97,7 @@
         }
         if (seeded) return 0;
 
-        var rows = readRaw();
+        var rows = readRaw().filter(function (row) { return OLD_EXERCISE_IDS.indexOf(row && row.id) === -1; });
         var existingIds = {};
         rows.forEach(function (row) { existingIds[row && row.id] = true; });
         var now = Date.now();
@@ -157,17 +106,17 @@
             if (existingIds[scenario.id]) return;
             var timestamp = new Date(now - index * 60000).toISOString();
             added.push(normalize(Object.assign({}, scenario, {
-                role: 'Training Exercise',
-                submittedBy: 'Training Exercise',
-                reference: 'Internal training exercise',
-                status: 'New',
-                isTrainingExercise: true,
-                detectedAt: timestamp,
-                submittedAt: timestamp,
+                role: scenario.role || 'Training Exercise',
+                submittedBy: scenario.submittedBy || 'Training Exercise',
+                reference: scenario.reference || 'Internal training exercise',
+                status: scenario.status || 'New',
+                isTrainingExercise: scenario.isTrainingExercise !== false,
+                detectedAt: scenario.detectedAt || timestamp,
+                submittedAt: scenario.submittedAt || timestamp,
                 updatedAt: timestamp
             })));
         });
-        if (added.length) writeRaw(added.concat(rows));
+        writeRaw(added.concat(rows));
         try {
             localStorage.setItem(CYBER_EXERCISE_SEED_KEY, '1');
         } catch (error) {
